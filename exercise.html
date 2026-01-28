@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi 3: Latihan & Tantangan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* GAYA UMUM */
+        :root { --primary: #9C27B0; --accent: #E040FB; --bg: #F3E5F5; --success: #4CAF50; }
+        body { font-family: 'Fredoka', sans-serif; background: #f0f8ff; color: #333; margin: 0; }
+        
+        nav { background: var(--primary); padding: 15px 20px; display: flex; align-items: center; }
+        .back-btn { 
+            color: white; text-decoration: none; font-weight: bold; background: rgba(255,255,255,0.2); 
+            padding: 8px 15px; border-radius: 20px; transition: 0.2s;
+        }
+        .back-btn:hover { background: white; color: var(--primary); }
+        h1 { margin: 0 0 0 20px; color: white; font-size: 1.5em; }
+
+        .container { max-width: 900px; margin: 30px auto; padding: 20px; }
+
+        /* GAME CARD STYLE */
+        .game-card {
+            background: white; border-radius: 15px; padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-bottom: 40px;
+            border-top: 5px solid var(--primary);
+        }
+        
+        h2 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .instructions { background: var(--bg); padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.95em; }
+
+        /* --- GAME 1: SORTING --- */
+        .sort-area {
+            height: 200px; display: flex; align-items: flex-end; justify-content: center;
+            gap: 5px; margin-bottom: 20px; border-bottom: 3px solid #ddd;
+        }
+        .sort-bar {
+            flex-grow: 1; background: var(--accent); border-radius: 5px 5px 0 0;
+            cursor: pointer; position: relative; transition: 0.2s;
+            display: flex; align-items: flex-end; justify-content: center;
+            color: white; font-weight: bold; padding-bottom: 5px;
+            border: 2px solid transparent; user-select: none;
+        }
+        .sort-bar:hover { filter: brightness(1.1); transform: translateY(-5px); }
+        .sort-bar.selected { border-color: #333; background: #FFD700; color: black; transform: translateY(-10px); z-index: 10; }
+        .sort-bar.sorted { background: var(--success); cursor: default; }
+
+        /* --- GAME 2: SEARCHING --- */
+        .search-grid {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+        }
+        .mystery-box {
+            width: 50px; height: 50px; background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; font-size: 20px; cursor: pointer;
+            transition: 0.2s; user-select: none;
+        }
+        .mystery-box:hover { transform: scale(1.1); }
+        .mystery-box.revealed { background: white; color: #333; border: 2px solid var(--primary); cursor: default; }
+        .mystery-box.disabled { background: #ddd; color: #aaa; cursor: not-allowed; transform: none; }
+        .mystery-box.winner { background: var(--success); color: white; border: none; transform: scale(1.2); }
+
+        /* HUD & BUTTONS */
+        .hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-weight: bold; font-size: 1.2em; }
+        button {
+            padding: 10px 25px; border: none; border-radius: 20px; cursor: pointer;
+            background: #333; color: white; font-weight: bold;
+        }
+        button:hover { background: #555; }
+        
+        .message { text-align: center; font-weight: bold; font-size: 1.2em; min-height: 30px; color: #d32f2f; margin-top:10px;}
+        .success-msg { color: var(--success); }
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="back-btn">⬅ Kembali ke Menu</a>
+    <h1>🎮 Arena Latihan</h1>
+</nav>
+
+<div class="container">
+
+    <div class="game-card">
+        <h2>🛁 Tantangan: Sortir Manual</h2>
+        <div class="instructions">
+            <strong>Misi:</strong> Urutkan batang dari pendek ke tinggi!<br>
+            <strong>Caranya:</strong> Klik satu batang, lalu klik batang di sebelahnya untuk <strong>menukar</strong> posisi. Lakukan sampai semua hijau.
+        </div>
+        
+        <div class="hud">
+            <span>Langkah: <span id="sortMoves">0</span></span>
+            <button onclick="initSortGame()">🔄 Ulangi Game</button>
+        </div>
+
+        <div id="sortContainer" class="sort-area"></div>
+        <div id="sortMessage" class="message"></div>
+    </div>
+
+    <div class="game-card">
+        <h2>🔍 Tantangan: Tebak Kotak (Binary Search)</h2>
+        <div class="instructions">
+            <strong>Misi:</strong> Temukan angka <span id="targetDisplay" style="background:gold; padding:2px 8px; border-radius:5px; color:black;">?</span>.<br>
+            <strong>Caranya:</strong> Klik kotak untuk membukanya. Ingat, angkanya sudah urut! Gunakan strategi <em>Binary Search</em> (buka tengah) agar cepat ketemu.
+        </div>
+
+        <div class="hud">
+            <span>Sisa Nyawa (Klik): <span id="lives">5</span></span>
+            <button onclick="initSearchGame()">🔄 Ulangi Game</button>
+        </div>
+
+        <div id="searchContainer" class="search-grid"></div>
+        <div id="searchMessage" class="message"></div>
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // GAME 1: SORTING LOGIC
+    // ==========================================
+    const sortContainer = document.getElementById('sortContainer');
+    const sortMsg = document.getElementById('sortMessage');
+    const moveDisplay = document.getElementById('sortMoves');
+    let sortData = [];
+    let selectedIndex = -1; // Tidak ada yang dipilih
+    let moves = 0;
+
+    function initSortGame() {
+        sortData = [];
+        // Buat 8 angka acak
+        for(let i=0; i<10; i++) sortData.push(Math.floor(Math.random() * 80) + 10);
+        moves = 0;
+        selectedIndex = -1;
+        moveDisplay.innerText = 0;
+        sortMsg.innerText = "";
+        sortMsg.className = "message";
+        renderSort();
+    }
+
+    function renderSort() {
+        sortContainer.innerHTML = '';
+        let isSorted = true;
+
+        // Cek apakah sudah urut sekalian render
+        for(let i=0; i<sortData.length-1; i++) {
+            if(sortData[i] > sortData[i+1]) isSorted = false;
+        }
+
+        sortData.forEach((num, idx) => {
+            const bar = document.createElement('div');
+            bar.className = 'sort-bar';
+            bar.style.height = num + '%';
+            bar.innerText = num;
+            
+            if(isSorted) bar.classList.add('sorted');
+            if(idx === selectedIndex) bar.classList.add('selected');
+
+            bar.onclick = () => handleBarClick(idx, isSorted);
+            sortContainer.appendChild(bar);
+        });
+
+        if(isSorted && moves > 0) {
+            sortMsg.innerText = `🎉 HEBAT! Selesai dalam ${moves} langkah!`;
+            sortMsg.classList.add('success-msg');
+        }
+    }
+
+    function handleBarClick(idx, gameEnded) {
+        if(gameEnded) return;
+
+        if (selectedIndex === -1) {
+            // Pilih batang pertama
+            selectedIndex = idx;
+        } else if (selectedIndex === idx) {
+            // Klik batang yang sama = Batal pilih
+            selectedIndex = -1;
+        } else {
+            // Klik batang kedua, cek apakah tetangga?
+            if (Math.abs(selectedIndex - idx) === 1) {
+                // Tukar!
+                let temp = sortData[selectedIndex];
+                sortData[selectedIndex] = sortData[idx];
+                sortData[idx] = temp;
+                moves++;
+                moveDisplay.innerText = moves;
+                selectedIndex = -1; // Reset pilihan
+            } else {
+                sortMsg.innerText = "⚠️ Hanya bisa tukar dengan tetangga (sebelahnya)!";
+                setTimeout(() => sortMsg.innerText = "", 2000);
+                selectedIndex = idx; // Pindah seleksi ke yang baru
+            }
+        }
+        renderSort();
+    }
+
+    // ==========================================
+    // GAME 2: SEARCHING LOGIC
+    // ==========================================
+    const searchContainer = document.getElementById('searchContainer');
+    const targetDisplay = document.getElementById('targetDisplay');
+    const livesDisplay = document.getElementById('lives');
+    const searchMsg = document.getElementById('searchMessage');
+    
+    let searchData = [];
+    let targetNum = 0;
+    let currentLives = 5;
+    let gameOver = false;
+
+    function initSearchGame() {
+        // 1. Buat data urut (1-50, ambil 25 angka acak tapi diurutkan)
+        let pool = [];
+        for(let i=1; i<=50; i++) pool.push(i);
+        // Shuffle sederhana
+        pool.sort(() => Math.random() - 0.5);
+        // Ambil 25 dan urutkan
+        searchData = pool.slice(0, 24).sort((a,b) => a-b);
+        
+        // 2. Tentukan target (pasti ada di dalam array)
+        targetNum = searchData[Math.floor(Math.random() * searchData.length)];
+        
+        targetDisplay.innerText = targetNum;
+        currentLives = 5; // Cukup untuk Binary Search (log2(24) ≈ 4.5)
+        livesDisplay.innerText = currentLives;
+        gameOver = false;
+        searchMsg.innerText = "";
+        searchMsg.className = "message";
+        
+        renderSearch();
+    }
+
+    function renderSearch() {
+        searchContainer.innerHTML = '';
+        searchData.forEach((num, idx) => {
+            const box = document.createElement('div');
+            box.className = 'mystery-box';
+            box.innerText = "?"; // Sembunyikan angka
+            box.id = `mbox-${idx}`;
+            
+            box.onclick = function() {
+                handleBoxClick(num, idx, this);
+            };
+            
+            searchContainer.appendChild(box);
+        });
+    }
+
+    function handleBoxClick(val, idx, element) {
+        if(gameOver || element.classList.contains('revealed') || element.classList.contains('disabled')) return;
+
+        // Buka kotak
+        element.innerText = val;
+        element.classList.add('revealed');
+        currentLives--;
+        livesDisplay.innerText = currentLives;
+
+        // Cek Jawaban
+        if (val === targetNum) {
+            searchMsg.innerText = "🎉 BENAR! Kamu menemukannya!";
+            searchMsg.classList.add('success-msg');
+            element.classList.add('winner');
+            gameOver = true;
+            // Disable sisa kotak
+            disableRest();
+        } else {
+            // LOGIKA HINT (KUNCI BINARY SEARCH)
+            if (currentLives <= 0) {
+                searchMsg.innerText = "💀 Yah, kesempatan habis! Game Over.";
+                gameOver = true;
+                disableRest();
+                return;
+            }
+
+            if (val < targetNum) {
+                searchMsg.innerText = `${val} Terlalu KECIL! Kotak kiri dibuang ➡`;
+                // Matikan semua kotak di sebelah KIRI (index < idx)
+                disableRange(0, idx);
+            } else {
+                searchMsg.innerText = `${val} Terlalu BESAR! Kotak kanan dibuang ⬅`;
+                // Matikan semua kotak di sebelah KANAN (index > idx)
+                disableRange(idx, searchData.length - 1);
+            }
+        }
+    }
+
+    function disableRange(start, end) {
+        for(let i=start; i<=end; i++) {
+            const box = document.getElementById(`mbox-${i}`);
+            if(!box.classList.contains('winner')) {
+                box.classList.add('disabled');
+                box.innerText = searchData[i]; // Tunjukkan angkanya biar siswa tau kenapa dibuang
+            }
+        }
+    }
+
+    function disableRest() {
+        for(let i=0; i<searchData.length; i++) {
+             const box = document.getElementById(`mbox-${i}`);
+             if(!box.classList.contains('winner')) {
+                 box.classList.add('disabled');
+                 if(!box.classList.contains('revealed')) box.innerText = searchData[i];
+             }
+        }
+    }
+
+    // Jalankan saat load
+    initSortGame();
+    initSearchGame();
+
+</script>
+
+</body>
+</html>

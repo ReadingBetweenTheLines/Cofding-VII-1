@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Algoritma: Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(135deg, #1976D2, #2196F3);
+            color: white; padding: 40px 20px; text-align: center;
+        }
+        h1 { margin: 0; font-size: 3em; }
+        p { font-size: 1.2em; opacity: 0.9; }
+
+        .container {
+            max-width: 900px; margin: 40px auto; padding: 20px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
+        }
+
+        .card {
+            background: white; border-radius: 15px; padding: 30px;
+            text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer; text-decoration: none; color: #333; border: 2px solid transparent;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-color: #2196F3;
+        }
+        .icon { font-size: 4em; margin-bottom: 15px; display: block; }
+        h2 { color: #1976D2; margin: 10px 0; }
+        
+        .footer {
+            margin-top: auto; text-align: center; padding: 20px; color: #666; font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🚀 Laboratorium Algoritma</h1>
+    <p>Selamat Datang, Penjelajah Data! Pilih misimu hari ini.</p>
+</header>
+
+<div class="container">
+    <a href="sorting.html" class="card">
+        <span class="icon">🛁</span>
+        <h2>Misi 1: Sorting</h2>
+        <p>Belajar cara komputer merapikan data yang berantakan menjadi urut (Bubble Sort).</p>
+        <button style="margin-top:15px; padding:10px 20px; background:#2196F3; color:white; border:none; border-radius:20px; cursor:pointer;">Mulai Belajar ➜</button>
+    </a>
+
+    <a href="search.html" class="card">
+        <span class="icon">🔍</span>
+        <h2>Misi 2: Searching</h2>
+        <p>Belajar cara komputer menemukan 1 data di antara 100 data dengan super cepat (Binary Search).</p>
+        <button style="margin-top:15px; padding:10px 20px; background:#FF9800; color:white; border:none; border-radius:20px; cursor:pointer;">Mulai Belajar ➜</button>
+    </a>
+
+    <a href="exercise.html" class="card" style="border-top: 5px solid #9C27B0;">
+        <span class="icon">🎮</span>
+        <h2 style="color: #9C27B0;">Misi 3: Latihan</h2>
+        <p>Uji kemampuanmu! Coba urutkan batang sendiri dan tebak kotak misterius.</p>
+        <button style="margin-top:15px; padding:10px 20px; background:#9C27B0; color:white; border:none; border-radius:20px; cursor:pointer;">Main Game ➜</button>
+    </a>
+</div>
+
+<div class="footer">
+    Dibuat untuk Pembelajaran Informatika Kelas 7 SMP
+</div>
+
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi 2: Searching (Merah ke Abu)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* GAYA UMUM */
+        :root { --primary: #FF9800; --accent: #2196F3; --bg: #FFF3E0; }
+        body { font-family: 'Fredoka', sans-serif; background: #f0f8ff; color: #333; margin: 0; }
+        
+        nav { background: var(--primary); padding: 15px 20px; display: flex; align-items: center; }
+        .back-btn { 
+            color: white; text-decoration: none; font-weight: bold; background: rgba(255,255,255,0.2); 
+            padding: 8px 15px; border-radius: 20px; transition: 0.2s;
+        }
+        .back-btn:hover { background: white; color: var(--primary); }
+        h1 { margin: 0 0 0 20px; color: white; font-size: 1.5em; }
+
+        .container { max-width: 1000px; margin: 30px auto; padding: 20px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        /* INFO BOX */
+        .info-box { background: #e3f2fd; border-left: 5px solid #2196F3; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .hidden { display: none; }
+
+        /* GRID AREA */
+        .grid-box { 
+            border: 3px solid #ddd; background: #fffcf5; padding: 30px; 
+            border-radius: 10px; min-height: 400px; 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+        
+        .number-grid { 
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; width: 100%;
+        }
+
+        /* STYLE KOTAK */
+        .box { 
+            width: 45px; height: 45px; 
+            background: #2196F3; color: white; 
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; font-weight: bold; font-size: 16px;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            transition: transform 0.2s, background-color 0.3s, opacity 0.3s;
+            cursor: default;
+        }
+
+        /* STATES */
+        .box.checking { 
+            background: #FFD700 !important; color: black !important; 
+            transform: scale(1.4); z-index: 100; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.4); border: 2px solid #333;
+        }
+        .box.found { 
+            background: #4CAF50 !important; color: white !important; 
+            transform: scale(1.3); box-shadow: 0 0 25px #4CAF50; z-index: 100;
+        }
+        
+        /* FASE 1: DIELIMINASI (MERAH) */
+        .box.eliminated { 
+            background: #F44336 !important; /* Merah */
+            transform: scale(0.9);
+            color: white;
+        }
+
+        /* FASE 2: DIBUANG (ABU-ABU) */
+        .box.discarded { 
+            background: #e0e0e0 !important; /* Abu-abu */
+            color: #ccc !important; /* Teks samar */
+            transform: scale(0.85); 
+            box-shadow: none; 
+            border: 1px dashed #ccc;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
+            background: #eee; padding: 15px; border-radius: 10px; margin-bottom: 20px;
+        }
+        input[type="number"] { padding: 8px; border-radius: 5px; border: 1px solid #ccc; width: 60px; text-align: center;}
+        input[type=range] { width: 120px; cursor: pointer; }
+        select { padding: 8px; border-radius: 5px; border: 1px solid #ccc; font-family: inherit; }
+        
+        button { 
+            padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; 
+            background: var(--primary); color: white; font-weight: bold; transition: 0.2s;
+            min-width: 80px;
+        }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-blue { background: #2196F3; }
+        .btn-pause { background: #607D8B; }
+        .btn-pause.active { background: #F44336; animation: pulse 1s infinite; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .status-text { font-weight: bold; margin-top: 25px; font-size: 1.4em; min-height: 40px; text-align: center; color: #444; }
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="back-btn">⬅ Kembali ke Menu</a>
+    <h1>🔍 Laboratorium Searching</h1>
+</nav>
+
+<div class="container">
+    <h2>Pilih Algoritma</h2>
+
+    <div id="desc-linear" class="info-box">
+        <h3>🐢 Linear Search</h3>
+        <p>Cara paling sederhana: Cek satu per satu dari awal sampai akhir. Bayangkan mencari nama di daftar hadir yang tidak urut.</p>
+    </div>
+    <div id="desc-jump" class="info-box hidden">
+        <h3>🦘 Jump Search</h3>
+        <p>Melompat-lompat (misal setiap 5 angka) untuk mempercepat. Jika angka target terlewati, kita mundur sedikit dan jalan pelan.</p>
+    </div>
+    <div id="desc-binary" class="info-box hidden">
+        <h3>🐇 Binary Search</h3>
+        <p>Cara tercepat! Membelah data menjadi dua bagian terus menerus. Bagian yang salah akan <strong>memerah</strong> lalu menjadi <strong>abu-abu</strong>.</p>
+    </div>
+
+    <div class="grid-box">
+        <h3>🎮 Simulasi Pencarian</h3>
+        
+        <div class="controls">
+            <label>Algoritma:</label>
+            <select id="algoSelect" onchange="changeAlgo()">
+                <option value="linear">Linear Search</option>
+                <option value="jump">Jump Search</option>
+                <option value="binary">Binary Search</option>
+            </select>
+            
+            <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 5px;"></span>
+            
+            <label>Rentang:</label> <input type="number" id="start" value="1"> <span>-</span> <input type="number" id="end" value="50">
+            <button onclick="genData()" class="btn-blue">🔄 Reset</button>
+        </div>
+        
+        <div class="controls" style="background: #fff3e0; border: 1px solid #FF9800;">
+            <label>Cari Angka:</label> <input type="number" id="target" value="37">
+            
+            <span style="width:10px;"></span>
+            <span>Speed: 🐇</span> <input type="range" id="speed" min="200" max="2000" value="800" dir="rtl"> <span>🐢</span>
+            
+            <button onclick="togglePause()" id="btnPause" class="btn-pause" disabled>⏸ Pause</button>
+            <button onclick="startSearch()" id="btnSearch">🔍 CARI!</button>
+        </div>
+
+        <div id="grid" class="number-grid"></div>
+        <p id="status" class="status-text">Status: Siap mencari...</p>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('grid');
+    const statusText = document.getElementById('status');
+    const btnPause = document.getElementById('btnPause');
+    const btnSearch = document.getElementById('btnSearch');
+    
+    let data = [];
+    let isPaused = false;
+
+    // --- PAUSE LOGIC ---
+    function togglePause() {
+        isPaused = !isPaused;
+        if(isPaused) {
+            btnPause.innerHTML = "▶️ Lanjut";
+            btnPause.classList.add('active');
+            statusText.innerText += " (PAUSED)";
+        } else {
+            btnPause.innerHTML = "⏸ Pause";
+            btnPause.classList.remove('active');
+            statusText.innerText = statusText.innerText.replace(" (PAUSED)", "");
+        }
+    }
+
+    async function checkPaused() {
+        while (isPaused) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+    }
+
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+    // --- SETUP & DATA ---
+    function changeAlgo() {
+        const algo = document.getElementById('algoSelect').value;
+        document.getElementById('desc-linear').classList.add('hidden');
+        document.getElementById('desc-jump').classList.add('hidden');
+        document.getElementById('desc-binary').classList.add('hidden');
+        document.getElementById('desc-' + algo).classList.remove('hidden');
+        genData(); 
+    }
+
+    function genData() {
+        isPaused = false;
+        btnPause.innerHTML = "⏸ Pause";
+        btnPause.classList.remove('active');
+        btnPause.disabled = true;
+        btnSearch.disabled = false;
+        document.getElementById('algoSelect').disabled = false;
+
+        const s = parseInt(document.getElementById('start').value);
+        const e = parseInt(document.getElementById('end').value);
+        if(s > e) return alert("Error: Start > End");
+        if((e - s) > 300) return alert("Maksimal 300 angka.");
+        
+        data = []; for(let i=s; i<=e; i++) data.push(i);
+        container.innerHTML = '';
+        
+        data.forEach((num, idx) => {
+            const box = document.createElement('div');
+            box.className = 'box'; box.id = `box-${idx}`; box.innerText = num;
+            container.appendChild(box);
+        });
+        statusText.innerText = `Siap! Ada ${data.length} kotak.`;
+    }
+
+    // --- MAIN CONTROLLER ---
+    async function startSearch() {
+        const algo = document.getElementById('algoSelect').value;
+        const target = parseInt(document.getElementById('target').value);
+        
+        if(data.length === 0) return alert("Reset data dulu!");
+
+        btnPause.disabled = false;
+        btnSearch.disabled = true;
+        document.getElementById('algoSelect').disabled = true;
+
+        // Reset visual semua kotak agar biru lagi
+        const allBoxes = document.querySelectorAll('.box');
+        allBoxes.forEach(b => {
+            b.className = 'box'; // Hapus discarded/eliminated/found
+        });
+
+        if (algo === 'linear') await linearSearch(target);
+        else if (algo === 'jump') await jumpSearch(target);
+        else if (algo === 'binary') await binarySearch(target);
+
+        btnPause.disabled = true;
+        btnSearch.disabled = false;
+        document.getElementById('algoSelect').disabled = false;
+    }
+
+    // --- 1. LINEAR SEARCH ---
+    async function linearSearch(target) {
+        const spd = parseInt(document.getElementById('speed').value);
+        
+        for (let i = 0; i < data.length; i++) {
+            await checkPaused();
+            
+            let box = document.getElementById(`box-${i}`);
+            let val = data[i];
+
+            box.classList.add('checking');
+            statusText.innerHTML = `Cek: ${val} == ${target}?`;
+            
+            if(i % 10 === 0) box.scrollIntoView({behavior: "smooth", block: "center"});
+
+            await sleep(spd);
+            await checkPaused();
+
+            if (val === target) {
+                box.classList.remove('checking');
+                box.classList.add('found');
+                statusText.innerHTML = `🎉 KETEMU! Angka <b>${target}</b> di urutan ke-${i+1}.`;
+                return;
+            }
+
+            box.classList.remove('checking');
+            box.classList.add('discarded'); // Jadi abu-abu kalau lewat
+        }
+        statusText.innerHTML = `❌ Angka ${target} tidak ditemukan.`;
+    }
+
+    // --- 2. JUMP SEARCH ---
+    async function jumpSearch(target) {
+        const spd = parseInt(document.getElementById('speed').value);
+        const n = data.length;
+        let step = Math.floor(Math.sqrt(n)); 
+        let prev = 0;
+        
+        statusText.innerHTML = `🏁 Lompatan: ${step} kotak.`;
+        await sleep(1000);
+
+        while (data[Math.min(step, n) - 1] < target) {
+            await checkPaused();
+            
+            // Abu-abukan blok yang dilewati
+            for(let i = prev; i < Math.min(step, n); i++) {
+                 document.getElementById(`box-${i}`).classList.add('discarded');
+            }
+            
+            let currentBox = document.getElementById(`box-${Math.min(step, n)-1}`);
+            currentBox.classList.add('checking');
+            currentBox.scrollIntoView({behavior: "smooth", block: "center"});
+            
+            statusText.innerHTML = `🦘 Lompat ke ${data[Math.min(step, n) - 1]}... (Masih < ${target})`;
+            await sleep(spd);
+            currentBox.classList.remove('checking');
+            
+            prev = step;
+            step += Math.floor(Math.sqrt(n));
+            
+            if (prev >= n) {
+                statusText.innerHTML = `❌ Lewat batas. Tidak ketemu.`;
+                return;
+            }
+        }
+
+        statusText.innerHTML = `🛑 Stop! Cek mundur/linear di area ini...`;
+        await sleep(1000);
+
+        for (let i = prev; i < Math.min(step, n); i++) {
+            await checkPaused();
+            let box = document.getElementById(`box-${i}`);
+            box.classList.add('checking');
+            box.scrollIntoView({behavior: "smooth", block: "center"});
+
+            statusText.innerHTML = `🔍 Cek linear: ${data[i]} == ${target}?`;
+            await sleep(spd);
+
+            if (data[i] === target) {
+                box.classList.remove('checking');
+                box.classList.add('found');
+                statusText.innerHTML = `🎉 KETEMU! Angka <b>${target}</b> ditemukan.`;
+                return;
+            }
+            box.classList.remove('checking');
+            box.classList.add('discarded');
+        }
+        statusText.innerHTML = `❌ Angka ${target} tidak ditemukan.`;
+    }
+
+    // --- 3. BINARY SEARCH (MERAH -> ABU) ---
+    async function binarySearch(target) {
+        const spd = parseInt(document.getElementById('speed').value);
+        let low = 0;
+        let high = data.length - 1;
+        let steps = 0;
+        
+        while(low <= high) {
+            steps++;
+            let mid = Math.floor((low+high)/2);
+            let val = data[mid];
+            let midBox = document.getElementById(`box-${mid}`);
+
+            await checkPaused();
+
+            midBox.classList.add('checking');
+            midBox.scrollIntoView({behavior: "smooth", block: "center", inline: "center"});
+            statusText.innerHTML = `Langkah ${steps}: Cek tengah <b>${val}</b>`;
+            await sleep(spd); 
+            await checkPaused();
+
+            if(val === target) {
+                midBox.classList.remove('checking'); 
+                midBox.classList.add('found');
+                statusText.innerHTML = `🎉 KETEMU! Angka <b>${target}</b> tersisa!`;
+                return;
+            }
+            
+            midBox.classList.remove('checking'); 
+
+            if(val < target) {
+                statusText.innerHTML = `${val} terlalu KECIL. Buang KIRI (Merah -> Abu) 🗑️`;
+                // Animasi Eliminasi: Low sampai Mid (inklusif mid yang salah)
+                await eliminateRange(low, mid); 
+                low = mid + 1;
+            } else {
+                statusText.innerHTML = `${val} terlalu BESAR. Buang KANAN (Merah -> Abu) 🗑️`;
+                // Animasi Eliminasi: Mid sampai High
+                await eliminateRange(mid, high); 
+                high = mid - 1;
+            }
+            await sleep(spd/2);
+        }
+        statusText.innerHTML = `❌ Angka ${target} tidak ditemukan.`;
+    }
+
+    // FUNGSI ANIMASI BARU: MERAH SATU-SATU, LALU ABU-ABU
+    async function eliminateRange(startIdx, endIdx) {
+        const sweepDelay = 40; 
+        
+        // 1. TAHAP MERAH (Sweeping)
+        for (let i = startIdx; i <= endIdx; i++) {
+            await checkPaused(); // Agar bisa dipause saat merah
+            let box = document.getElementById(`box-${i}`);
+            // Pastikan box ada dan belum dibuang sebelumnya
+            if(box && !box.classList.contains('discarded')) {
+                box.classList.add('eliminated'); 
+                await sleep(sweepDelay); 
+            }
+        }
+
+        // 2. JEDA SEBENTAR (Untuk melihat area merah)
+        await checkPaused();
+        await sleep(300);
+
+        // 3. TAHAP ABU-ABU (Permanen)
+        for (let i = startIdx; i <= endIdx; i++) {
+            let box = document.getElementById(`box-${i}`);
+            if(box) {
+                box.classList.remove('eliminated'); // Hapus Merah
+                box.classList.add('discarded');     // Jadi Abu-abu
+            }
+        }
+    }
+
+    genData();
+</script>
+
+</body>
+</html>
